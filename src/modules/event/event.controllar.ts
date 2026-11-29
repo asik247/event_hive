@@ -42,8 +42,30 @@ const get_all_events = async (req: Request, res: Response) => {
   }
 };
 
+//* get_single_event
+const get_single_event = async (req: Request, res: Response) => {
+  try {
+    const {id} = req.params;
+    
+    const result = await event_service.get_single_event(Number(id));
+
+    res.status(200).send({
+      success: true,
+      message: "Event retrieved successfully",
+      data:result
+    });
+  } catch (error:any) {
+    const statusCode = error?.statusCode || 500;
+    res.status(statusCode).send({
+      success:false,
+      message:statusCode === 500 ? "Internal server error" : error?.message
+    })
+  }
+};
+
 //! export
 export const event_controllar = {
   create_events,
   get_all_events,
+  get_single_event
 };

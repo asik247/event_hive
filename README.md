@@ -113,6 +113,11 @@ Base URL: `/api/v1`
 - **Endpoint:** `GET /api/v1/events` or `GET /api/v1/events?search=TypeScript`
 - **Access:** Public
 
+### 4. Get Single Event by ID
+
+- **Endpoint:** `GET /api/v1/events/:id`
+- **Access:** Public
+
 <!-- 5,6.....10 Enpoint -->
 
 ## Author

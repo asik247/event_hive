@@ -34,8 +34,25 @@ const get_all_events = async (search?: string)=>{
  return await event_repository.get_all_events(search)
 }
 
+//* get_single_event
+const get_single_event = async (id:number)=>{
+
+if(!Number.isInteger(id) || id <= 0){
+  throw new AppError(400,"Invalid id")
+}
+
+ const result = await event_repository.get_single_event(id)
+
+ if(!result){
+  throw new AppError(404,"Event not found")
+ }
+
+ return result
+}
+
 //! export
 export const event_service = {
   create_events,
-  get_all_events
+  get_all_events,
+  get_single_event
 };
