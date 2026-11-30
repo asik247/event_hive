@@ -2,6 +2,7 @@ import express, { type Request, type Response } from "express";
 import { auth_route } from "./modules/auth/auth.route";
 import global_error_handler from "./middleware/error.middleware";
 import { event_route } from "./modules/event/event.route";
+import { booking_route } from "./modules/booking/booking.route";
 
 const app = express();
 //* middleware
@@ -11,6 +12,8 @@ app.use(express.json());
 app.use("/api/v1/auth",auth_route)
 
 app.use("/api/v1/events",event_route)
+
+app.use("/api/v1/bookings",booking_route)
 
 
 

@@ -113,20 +113,25 @@ Base URL: `/api/v1`
 - **Endpoint:** `GET /api/v1/events` or `GET /api/v1/events?search=TypeScript`
 - **Access:** Public
 
-### 4. Get Single Event by ID
+### 5. Get Single Event by ID
 
 - **Endpoint:** `GET /api/v1/events/:id`
 - **Access:** Public
 
-### 4. Update Event
+### 6. Update Event
 
 - **Endpoint:** `PATCH /api/v1/events/:id`
 - **Access:** Protected (organizer role who created the event; any other user gets 403)
 
-### 4. Delete Event
+### 7. Delete Event
 
 - **Endpoint:** `DELETE /api/v1/events/:id`
 - **Access:** Protected (organizer role who created the event)
+
+### 8. Book Event Tickets
+
+- **Endpoint:** `POST /api/v1/bookings`
+- **Access:**  Protected (attendee or organizer)
 
 <!-- 5,6.....10 Enpoint -->
 

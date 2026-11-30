@@ -1,5 +1,5 @@
 import { AppError } from "../../utils/AppError";
-import type { Ievents } from "./event.interface";
+import type { Ievents, IUpdateEvent } from "./event.interface";
 import { event_repository } from "./event.repository";
 
 //* create_events
@@ -85,7 +85,7 @@ const get_single_event = async (id: number) => {
 // }
 
 //* update_event
-const update_event = async (payload: any, id: number, user_id: number) => {
+const update_event = async (payload: IUpdateEvent, id: number, user_id: number) => {
   const { title, description, category, date, location, total_seats, price } =
     payload || {};
 
