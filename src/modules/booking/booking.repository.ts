@@ -35,6 +35,7 @@ const book_event_tickets = async (booking_data:Ibooking_data) =>{
 
 //* get_user_bookings
 const get_user_bookings = async (user_id:number)=>{
+    
    const bookings = await pool.query(`
     SELECT * FROM bookings WHERE attendee_id = $1
     ORDER BY created_at DESC, id DESC
@@ -60,9 +61,42 @@ return result
 
 }
 
+//* cancel_bookings
+//? find_booking_by_id
+const find_booking_by_id = async (id:number)=>{
+    const result = await pool.query(`
+        SELECT * FROM bookings WHERE id = $1
+    `,[id])
+    return result.rows[0] || null
+}
+//? cancel_bookings
+const cancel_bookings = async (booking:any)=>{
+    
+    const updated = await pool.query(`
+        UPDATE bookings
+        SET status = 'cancelled', updated_at = NOW()
+        WHERE id = $1 AND status = 'confirmed'
+        RETURNING *
+    `,[booking.id])
+    if(updated.rows.length === 0){
+        return null
+    }
+
+    await pool.query(`
+        UPDATE events
+        SET available_seats = available_seats + $1,
+        updated_at = NOW()
+        WHERE id = $2
+    `,[booking.tickets_booked, booking.event_id])
+
+    return updated.rows[0]
+}
+
 //! export
 export const booking_repository = {
     book_event_tickets,
     find_by_id,
-    get_user_bookings
+    get_user_bookings,
+    cancel_bookings,
+    find_booking_by_id
 }

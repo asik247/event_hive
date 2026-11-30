@@ -44,8 +44,31 @@ const get_user_booking = async (req: Request, res: Response) => {
   }
 };
 
+//* cancel_bookings
+const cancel_bookings = async (req:Request,res:Response) =>{
+  try {
+    const id = Number(req.params.id);
+    const user = req.user;
+    const result = await booking_service.cancel_bookings(id,user?.id as number)
+
+     res.status(200).send({
+      success: true,
+      message: "Booking cancelled successfully",
+      data: result
+    });
+
+  } catch (error:any) {
+    const statusCode = error?.statusCode || 500;
+    res.status(statusCode).send({
+      success: false,
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+    });
+  }
+}
+
 //! export
 export const booking_controllar = {
   book_event_tickets,
   get_user_booking,
+  cancel_bookings
 };

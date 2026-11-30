@@ -139,6 +139,10 @@ Base URL: `/api/v1`
 - **Access:**  Protected (any authenticated user; returns only the bookings of req.user.id, newest first)
 
 
+### 10.Cancel Booking
+
+- **Endpoint:** `PATCH /api/v1/bookings/:id/cancel`
+- **Access:**  Protected (any authenticated user, attendee or organizer, who owns the booking)
 
 
 

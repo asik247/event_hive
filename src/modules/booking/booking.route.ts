@@ -12,4 +12,7 @@ router.post("/",auth(USER_ROLE.attendee,USER_ROLE.organizer),booking_controllar.
 //* get_user_bookings
 router.get("/",auth(USER_ROLE.attendee,USER_ROLE.organizer),booking_controllar.get_user_booking)
 
+//* cancel_bookings
+router.patch("/:id/cancel",auth(USER_ROLE.attendee,USER_ROLE.organizer),booking_controllar.cancel_bookings)
+
 export const booking_route = router;

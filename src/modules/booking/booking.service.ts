@@ -58,9 +58,44 @@ const get_user_bookings = async (user_id:number)=>{
     
 }
 
+//*cancel_bookings
+const cancel_bookings = async (id:number,user_id:number)=>{
+
+    if(!Number.isInteger(id) || id <= 0){
+        throw new AppError(400,"Invalid id")
+    }
+
+    const find_booking = await booking_repository.find_booking_by_id(id)
+    
+    if(!find_booking){
+        throw new AppError(404,"Booking not found")
+    }
+
+    if(Number(find_booking.attendee_id) !== Number(user_id)){
+        throw new AppError(403,"You are not the owner of this booking")
+    }
+
+    if(find_booking.status === 'cancelled'){
+        throw new AppError(409,"Booking already cancelled")
+    }
+
+    const event = await booking_repository.find_by_id(find_booking.event_id)
+
+    if(event && new Date(event.date) < new Date()){
+         throw new AppError(400,"Event has already passed")
+    }
+
+    const result = await booking_repository.cancel_bookings(find_booking)
+
+    if(!result){
+         throw new AppError(409,"Booking already cancelled")
+    }
+    return result
+}
 
 //! export
 export const booking_service = {
     book_event_tickets,
-    get_user_bookings
+    get_user_bookings,
+    cancel_bookings
 }
