@@ -118,6 +118,16 @@ Base URL: `/api/v1`
 - **Endpoint:** `GET /api/v1/events/:id`
 - **Access:** Public
 
+### 4. Update Event
+
+- **Endpoint:** `PATCH /api/v1/events/:id`
+- **Access:** Protected (organizer role who created the event; any other user gets 403)
+
+### 4. Delete Event
+
+- **Endpoint:** `DELETE /api/v1/events/:id`
+- **Access:** Protected (organizer role who created the event)
+
 <!-- 5,6.....10 Enpoint -->
 
 ## Author

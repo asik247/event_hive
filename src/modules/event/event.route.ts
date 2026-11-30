@@ -14,5 +14,11 @@ router.get("/",event_controllar.get_all_events);
 //* get single event
 router.get("/:id",event_controllar.get_single_event);
 
+//* patch--> updated event
+router.patch("/:id",auth(USER_ROLE.organizer),event_controllar.update_event)
+
+//* delete--> delete event
+router.delete("/:id",auth(USER_ROLE.organizer),event_controllar.delete_event)
+
 //! export
 export const event_route = router;

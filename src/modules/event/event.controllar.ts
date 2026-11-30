@@ -24,42 +24,89 @@ const create_events = async (req: Request, res: Response) => {
 //* get_all_events
 const get_all_events = async (req: Request, res: Response) => {
   try {
-    const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
+    const search =
+      typeof req.query.search === "string"
+        ? req.query.search.trim()
+        : undefined;
 
     const result = await event_service.get_all_events(search);
 
     res.status(200).send({
       success: true,
       message: "Events retrieved successfully",
-      data:result
+      data: result,
     });
-  } catch (error:any) {
+  } catch (error: any) {
     const statusCode = error?.statusCode || 500;
     res.status(statusCode).send({
-      success:false,
-      message:statusCode === 500 ? "Internal server error" : error?.message
-    })
+      success: false,
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+    });
   }
 };
 
 //* get_single_event
 const get_single_event = async (req: Request, res: Response) => {
   try {
-    const {id} = req.params;
-    
+    const { id } = req.params;
+
     const result = await event_service.get_single_event(Number(id));
 
     res.status(200).send({
       success: true,
       message: "Event retrieved successfully",
-      data:result
+      data: result,
     });
-  } catch (error:any) {
+  } catch (error: any) {
     const statusCode = error?.statusCode || 500;
     res.status(statusCode).send({
-      success:false,
-      message:statusCode === 500 ? "Internal server error" : error?.message
-    })
+      success: false,
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+    });
+  }
+};
+
+//* updated_event
+const update_event = async (req: Request, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+    const user = req.user;
+
+    const result = await event_service.update_event(req.body, id, user?.id);
+
+    res.status(200).send({
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    const statusCode = error?.statusCode || 500;
+    res.status(statusCode).send({
+      success: false,
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+    });
+  }
+};
+
+//* delete_event
+const delete_event = async (req: Request, res: Response) => {
+  try {
+
+    const {id} = req.params;
+    const user = req.user;
+    const result = await event_service.delete_event(Number(id),user?.id)
+
+    res.status(200).send({
+      success: true,
+      message: "Event deleted successfully",
+      data:result
+    });
+  } catch (error: any) {
+    const statusCode = error?.statusCode || 500;
+    res.status(statusCode).send({
+      success: false,
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+    });
   }
 };
 
@@ -67,5 +114,7 @@ const get_single_event = async (req: Request, res: Response) => {
 export const event_controllar = {
   create_events,
   get_all_events,
-  get_single_event
+  get_single_event,
+  update_event,
+  delete_event,
 };
