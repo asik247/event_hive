@@ -133,7 +133,14 @@ Base URL: `/api/v1`
 - **Endpoint:** `POST /api/v1/bookings`
 - **Access:**  Protected (attendee or organizer)
 
-<!-- 5,6.....10 Enpoint -->
+### 9.Get User Bookings
+
+- **Endpoint:** `GET /api/v1/bookings`
+- **Access:**  Protected (any authenticated user; returns only the bookings of req.user.id, newest first)
+
+
+
+
 
 ## Author
 

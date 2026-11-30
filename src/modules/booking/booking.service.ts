@@ -49,7 +49,18 @@ const book_event_tickets = async (payload:any,user_id:number)=>{
     return book_repository
 }
 
+//* get_user_bookings
+const get_user_bookings = async (user_id:number)=>{
+
+    const result = await booking_repository.get_user_bookings(user_id)
+
+    return result
+    
+}
+
+
 //! export
 export const booking_service = {
-    book_event_tickets
+    book_event_tickets,
+    get_user_bookings
 }

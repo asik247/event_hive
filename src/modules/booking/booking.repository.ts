@@ -33,8 +33,36 @@ const book_event_tickets = async (booking_data:Ibooking_data) =>{
     return result.rows[0] || null
 }
 
+//* get_user_bookings
+const get_user_bookings = async (user_id:number)=>{
+   const bookings = await pool.query(`
+    SELECT * FROM bookings WHERE attendee_id = $1
+    ORDER BY created_at DESC, id DESC
+`,[user_id])
+  
+ const result = []
+
+ for (const booking of bookings.rows){
+    const event = await pool.query(`
+        SELECT id,title,date,location FROM events WHERE id = $1
+    `,[booking.event_id])
+
+    result.push({
+        id:booking.id,
+        event: event.rows[0],
+        tickets_booked: booking.tickets_booked,
+        total_price: booking.total_price,
+        status: booking.status,
+        created_at: booking.created_at
+    })
+}
+return result
+
+}
+
 //! export
 export const booking_repository = {
     book_event_tickets,
-    find_by_id
+    find_by_id,
+    get_user_bookings
 }
