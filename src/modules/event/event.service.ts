@@ -7,13 +7,28 @@ const create_events = async (payload: Ievents, organizer_id: number) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
-  if (!title || !category || !date || !location) {
-    throw new AppError(400, "validation failure");
+  const errors: { field: string; message: string }[] = [];
+
+  if (!title) errors.push({ field: "title", message: "Title is required" });
+
+  if (!category)
+    errors.push({ field: "category", message: "Category is required" });
+
+  if (!date) errors.push({ field: "date", message: "Date is required" });
+
+  if (!location)
+    errors.push({ field: "location", message: "Location is required" });
+
+  if (!total_seats || total_seats <= 0)
+    errors.push({ field: "total_seats", message: "Must be at least 1" });
+
+  if (price === undefined || price < 0)
+    errors.push({ field: "price", message: "Must be 0 or more" });
+
+  if (errors.length > 0) {
+    throw new AppError(400, "Validation Error", errors);
   }
 
-  if (!total_seats || total_seats <= 0 || price === undefined || price < 0) {
-    throw new AppError(400, "validation failure");
-  }
   const available_seats = total_seats;
 
   return await event_repository.create_events({
@@ -85,7 +100,11 @@ const get_single_event = async (id: number) => {
 // }
 
 //* update_event
-const update_event = async (payload: IUpdateEvent, id: number, user_id: number) => {
+const update_event = async (
+  payload: IUpdateEvent,
+  id: number,
+  user_id: number,
+) => {
   const { title, description, category, date, location, total_seats, price } =
     payload || {};
 
@@ -104,7 +123,9 @@ const update_event = async (payload: IUpdateEvent, id: number, user_id: number) 
   ].some((v) => v != null);
 
   if (!hasField) {
-    throw new AppError(400, "validation failure");
+    throw new AppError(400, "Validation Error", [
+      { field: "body", message: "At least one field is required" },
+    ]);
   }
 
   const event = await event_repository.find_by_id(id);
@@ -121,7 +142,9 @@ const update_event = async (payload: IUpdateEvent, id: number, user_id: number) 
 
   if (total_seats != null) {
     if (!Number.isInteger(total_seats) || total_seats <= 0) {
-      throw new AppError(400, "validation failure");
+      throw new AppError(400, "Validation Error", [
+        { field: "total_seats", message: "Must be a positive integer" },
+      ]);
     }
 
     const sold = await event_repository.get_sold_tickets(id);
@@ -154,7 +177,7 @@ const delete_event = async (id: number, user_id: number) => {
   }
 
   const find_event = await event_repository.find_event_exist(id);
-  
+
   if (!find_event) {
     throw new AppError(404, "Event not found");
   }

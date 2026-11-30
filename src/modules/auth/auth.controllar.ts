@@ -1,6 +1,5 @@
 import type { Request, Response } from "express";
 import { auth_service } from "./auth.service";
-import sendResponse from "../../utils/sendResponse";
 
 //* signup_user
 const signup_user = async (req: Request, res: Response) => {
@@ -16,12 +15,8 @@ const signup_user = async (req: Request, res: Response) => {
 
     res.status(statusCode).send({
       success: false,
-      errors: [
-        {
-          error: statusCode === 500 ? "Internal server error" : error?.message,
-          message: "Something went wrong during user registration.",
-        },
-      ],
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+      ...(error?.errors && { errors: error.errors }),
     });
   }
 };
@@ -30,29 +25,22 @@ const signup_user = async (req: Request, res: Response) => {
 const login_user = async (req: Request, res: Response) => {
   try {
     const result = await auth_service.login_user(req.body);
-  
+
     res.status(200).send({
       success: true,
       message: "Login successful",
       data: result,
     });
 
-    //! reuseable response from uitls---sendResponse
-    // sendResponse()
+  } catch (error: any) {
+  const statusCode = error?.statusCode ?? 500;
 
-
-  } catch (error:any) {
-    const statusCode = error?.statusCode || 500;
-    res.status(statusCode).send({
-        success:false,
-         errors: [
-        {
-          error: statusCode === 500 ? "Internal server error" : error?.message,
-          message: "Something went wrong during login.",
-        },
-      ],
-    })
-  }
+  res.status(statusCode).send({
+    success: false,
+    message: statusCode === 500 ? "Internal server error" : error?.message,
+    ...(error?.errors && { errors: error.errors }),
+  });
+}
 };
 
 //! export

@@ -1,6 +1,6 @@
 import { pool } from "../../config/db";
 import bcrypt from "bcryptjs";
-import jwt from 'jsonwebtoken'
+import jwt from "jsonwebtoken";
 import type { Iusers } from "./auth.interface";
 import { AppError } from "../../utils/AppError";
 import { config } from "../../config/env";
@@ -9,12 +9,24 @@ import { config } from "../../config/env";
 const signup_user = async (payload: Iusers) => {
   const { name, email, password, role } = payload;
 
-  //* validation (400)
-  if (!name || !email || !password) {
-    throw new AppError(400, "Name, email and password are required");
-  }
+  const errors: { field: string; message: string }[] = [];
+
+  if (!name) errors.push({ field: "name", message: "Name is required" });
+
+  if (!email) errors.push({ field: "email", message: "Email is required" });
+  
+  if (!password)
+    errors.push({ field: "password", message: "Password is required" });
+
   if (role !== undefined && !["attendee", "organizer"].includes(role)) {
-    throw new AppError(400, "Role must be attendee or organizer");
+    errors.push({
+      field: "role",
+      message: "Role must be attendee or organizer",
+    });
+  }
+
+  if (errors.length > 0) {
+    throw new AppError(400, "Validation Error", errors);
   }
 
   //* checked user already exist
@@ -44,50 +56,60 @@ const signup_user = async (payload: Iusers) => {
 };
 
 //* login_user
-const login_user = async (payload:{email:string,password:string}) =>{
-    const {email,password} = payload;
-    /**
-     * 1.if db this email -- users exist then token genera
-     * 2.plane password === hash_password (user.rows[0].password)
-     * 3.generate Accesstoken + RefreshToken -- diffrent secret
-    */
-    if(!email || !password){
-        throw new AppError(400,'Email and password are required')
-    }
-    const user = await pool.query(`
+const login_user = async (payload: { email: string; password: string }) => {
+  const { email, password } = payload;
+  const errors: { field: string; message: string }[] = [];
+
+  if (!email) errors.push({ field: "email", message: "Email is required" });
+
+  if (!password)
+    errors.push({ field: "password", message: "Password is required" });
+
+  if (errors.length > 0) {
+    throw new AppError(400, "Validation Error", errors);
+  }
+
+  const user = await pool.query(
+    `
         SELECT * FROM users WHERE email = $1
-    `,[email])
-    const result = user.rows[0]
-    if(user.rowCount === 0){
-        throw new AppError (401,'invalid email or password')
-    }
-    const match_password = await bcrypt.compare(password,user.rows[0].password)
+    `,
+    [email],
+  );
+  const result = user.rows[0];
+  if (user.rowCount === 0) {
+    throw new AppError(401, "invalid email or password");
+  }
+  const match_password = await bcrypt.compare(password, user.rows[0].password);
 
-    if(!match_password){
-        throw new AppError (401,'invalid email or password')
-    }
-    //* jwt payload
-    const jwt_payload = {
-        id:user.rows[0].id,
-        email:user.rows[0].email,
-        role:user.rows[0].role
-    }
-    // console.log('jwt payload',jwt_payload);
-    //* generate Accesstoken
-    const access_token = jwt.sign(jwt_payload,config.jwt_secret as string,{expiresIn:(config.jwt_expire_in ||'7d') as any})
-    // console.log("access_token",access_token);
-    //* return user + Accesstoken
-    return {token:access_token,user:{
-        id:result.id,
-        name:result.name,
-        email:result.email,
-        role:result.role
-    }}
-}
-
+  if (!match_password) {
+    throw new AppError(401, "invalid email or password");
+  }
+  //* jwt payload
+  const jwt_payload = {
+    id: user.rows[0].id,
+    email: user.rows[0].email,
+    role: user.rows[0].role,
+  };
+  // console.log('jwt payload',jwt_payload);
+  //* generate Accesstoken
+  const access_token = jwt.sign(jwt_payload, config.jwt_secret as string, {
+    expiresIn: (config.jwt_expire_in || "7d") as any,
+  });
+  // console.log("access_token",access_token);
+  //* return user + Accesstoken
+  return {
+    token: access_token,
+    user: {
+      id: result.id,
+      name: result.name,
+      email: result.email,
+      role: result.role,
+    },
+  };
+};
 
 //! export
 export const auth_service = {
   signup_user,
-  login_user
+  login_user,
 };

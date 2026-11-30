@@ -13,10 +13,12 @@ const create_events = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    const statusCode = error?.statusCode || 500;
+    const statusCode = error?.statusCode ?? 500;
+
     res.status(statusCode).send({
       success: false,
-      message: statusCode === 500 ? "Internal server error" : error.message,
+      message: statusCode === 500 ? "Internal server error" : error?.message,
+      ...(error?.errors && { errors: error.errors }),
     });
   }
 };
@@ -37,10 +39,12 @@ const get_all_events = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    const statusCode = error?.statusCode || 500;
+    const statusCode = error?.statusCode ?? 500;
+
     res.status(statusCode).send({
       success: false,
       message: statusCode === 500 ? "Internal server error" : error?.message,
+      ...(error?.errors && { errors: error.errors }),
     });
   }
 };
@@ -58,10 +62,12 @@ const get_single_event = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    const statusCode = error?.statusCode || 500;
+    const statusCode = error?.statusCode ?? 500;
+
     res.status(statusCode).send({
       success: false,
       message: statusCode === 500 ? "Internal server error" : error?.message,
+      ...(error?.errors && { errors: error.errors }),
     });
   }
 };
@@ -80,10 +86,12 @@ const update_event = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (error: any) {
-    const statusCode = error?.statusCode || 500;
+    const statusCode = error?.statusCode ?? 500;
+
     res.status(statusCode).send({
       success: false,
       message: statusCode === 500 ? "Internal server error" : error?.message,
+      ...(error?.errors && { errors: error.errors }),
     });
   }
 };
@@ -91,21 +99,22 @@ const update_event = async (req: Request, res: Response) => {
 //* delete_event
 const delete_event = async (req: Request, res: Response) => {
   try {
-
-    const {id} = req.params;
+    const { id } = req.params;
     const user = req.user;
-    const result = await event_service.delete_event(Number(id),user?.id)
+    const result = await event_service.delete_event(Number(id), user?.id);
 
     res.status(200).send({
       success: true,
       message: "Event deleted successfully",
-      data:result
+      data: result,
     });
   } catch (error: any) {
-    const statusCode = error?.statusCode || 500;
+    const statusCode = error?.statusCode ?? 500;
+
     res.status(statusCode).send({
       success: false,
       message: statusCode === 500 ? "Internal server error" : error?.message,
+      ...(error?.errors && { errors: error.errors }),
     });
   }
 };
