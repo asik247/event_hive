@@ -10,15 +10,21 @@ const signup_user = async (payload: Iusers) => {
   const { name, email, password, role } = payload;
 
   const errors: { field: string; message: string }[] = [];
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  if (!name) errors.push({ field: "name", message: "Name is required" });
+  if (typeof name !== "string" || !name.trim()) {
+    errors.push({ field: "name", message: "Name is required" });
+  }
 
-  if (!email) errors.push({ field: "email", message: "Email is required" });
-  
-  if (!password)
+  if (typeof email !== "string" || !emailPattern.test(email.trim())) {
+    errors.push({ field: "email", message: "Enter a valid email address" });
+  }
+
+  if (typeof password !== "string" || !password.trim()) {
     errors.push({ field: "password", message: "Password is required" });
+  }
 
-  if (role !== undefined && !["attendee", "organizer"].includes(role)) {
+  if (role !== undefined && role !== "attendee" && role !== "organizer") {
     errors.push({
       field: "role",
       message: "Role must be attendee or organizer",
@@ -30,11 +36,11 @@ const signup_user = async (payload: Iusers) => {
   }
 
   //* checked user already exist
+  const normalizedEmail = email.trim().toLowerCase();
+
   const is_user_exist = await pool.query(
-    `
-        SELECT * FROM users WHERE email = $1
-    `,
-    [email],
+    `SELECT id FROM users WHERE LOWER(email) = $1`,
+    [normalizedEmail],
   );
 
   if (is_user_exist.rows.length > 0) {
@@ -49,7 +55,7 @@ const signup_user = async (payload: Iusers) => {
     `
         INSERT INTO users (name,email,password,role) VALUES ($1,$2,$3,COALESCE($4,'attendee')) RETURNING id, name, email, role, created_at, updated_at
     `,
-    [name, email, hash_password, role ?? null],
+    [name.trim(), normalizedEmail, hash_password, role ?? null],
   );
 
   return users.rows[0];
@@ -60,21 +66,23 @@ const login_user = async (payload: { email: string; password: string }) => {
   const { email, password } = payload;
   const errors: { field: string; message: string }[] = [];
 
-  if (!email) errors.push({ field: "email", message: "Email is required" });
+  if (typeof email !== "string" || !email.trim()) {
+    errors.push({ field: "email", message: "Email is required" });
+  }
 
-  if (!password)
+  if (typeof password !== "string" || !password.trim()) {
     errors.push({ field: "password", message: "Password is required" });
+  }
 
   if (errors.length > 0) {
     throw new AppError(400, "Validation Error", errors);
   }
 
-  const user = await pool.query(
-    `
-        SELECT * FROM users WHERE email = $1
-    `,
-    [email],
-  );
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await pool.query(`SELECT * FROM users WHERE LOWER(email) = $1`, [
+    normalizedEmail,
+  ]);
   const result = user.rows[0];
   if (user.rowCount === 0) {
     throw new AppError(401, "invalid email or password");
@@ -87,7 +95,6 @@ const login_user = async (payload: { email: string; password: string }) => {
   //* jwt payload
   const jwt_payload = {
     id: user.rows[0].id,
-    email: user.rows[0].email,
     role: user.rows[0].role,
   };
   // console.log('jwt payload',jwt_payload);

@@ -15,10 +15,9 @@ const init_neon_db = async () => {
             email VARCHAR (150) UNIQUE NOT NULL,
             password VARCHAR (255) NOT NULL,
             role VARCHAR (25) NOT NULL DEFAULT 'attendee'
-                CHECK (role IN ('attendee','organizer'))
-            ,
-            created_at TIMESTAMP DEFAULT NOW(),
-            updated_at TIMESTAMP DEFAULT NOW()
+            CHECK (role IN ('attendee','organizer')),
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         );
     `);
 
@@ -35,8 +34,8 @@ const init_neon_db = async () => {
          available_seats INT NOT NULL CHECK (available_seats >= 0 AND available_seats <= total_seats ),
          price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
          organizer_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-         created_at TIMESTAMP DEFAULT NOW(),
-         updated_at TIMESTAMP DEFAULT NOW()
+         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `);
 
@@ -48,18 +47,19 @@ const init_neon_db = async () => {
       event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
       attendee_id INT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
       tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
-      total_price NUMERIC(10, 2) NOT NULL,
+     total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
       status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
       CHECK (status IN ('confirmed', 'cancelled')),
-      created_at TIMESTAMP DEFAULT NOW(),
-      updated_at TIMESTAMP DEFAULT NOW()
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 `);
 
     console.log("connect_neon_db & create_table");
-  } catch (error: any) {
-    console.log(error?.message);
-  }
+  } catch (error) {
+  console.error("Database initialization failed:", error);
+  throw error;
+}
 };
 //! export
 export default init_neon_db;

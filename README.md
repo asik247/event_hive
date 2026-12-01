@@ -97,7 +97,7 @@ npm install
 
 ### 2. Environment variables
 
-Create a `.env` file in the project root (see `.env.example`):
+Create a env variable -->See [`.env.example`](./.env.example) for the required environment variables.
 
 ```env
 PORT=8000
@@ -116,8 +116,8 @@ JWT_EXPIRES_IN=7d
  password VARCHAR (255) NOT NULL,
  role VARCHAR (25) NOT NULL DEFAULT 'attendee'
   CHECK (role IN ('attendee','organizer')),
- created_at TIMESTAMP DEFAULT NOW(),
- updated_at TIMESTAMP DEFAULT NOW()
+created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
  CREATE TABLE IF NOT EXISTS events(
@@ -131,8 +131,8 @@ JWT_EXPIRES_IN=7d
   available_seats INT NOT NULL CHECK (available_seats >= 0 AND available_seats <= total_seats ),
   price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
   organizer_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 
  CREATE TABLE IF NOT EXISTS bookings(
@@ -140,11 +140,11 @@ JWT_EXPIRES_IN=7d
   event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
   attendee_id INT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
-  total_price NUMERIC(10, 2) NOT NULL,
+total_price NUMERIC(10, 2) NOT NULL CHECK (total_price >= 0),
   status VARCHAR(20) NOT NULL DEFAULT 'confirmed'
   CHECK (status IN ('confirmed', 'cancelled')),
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
 ```
 
@@ -204,9 +204,9 @@ Stack traces and raw SQL errors are never exposed. Unexpected failures return `"
 
 Base URL: `/api/v1`
 
-### 1. Register
+### 1. Signup
 
-- **Endpoint:** `POST /api/v1/auth/register`
+- **Endpoint:** `POST /api/v1/auth/signup`
 - **Access:** Public
 
 **Request Body:**

@@ -71,25 +71,43 @@ const find_booking_by_id = async (id:number)=>{
 }
 //? cancel_bookings
 const cancel_bookings = async (booking:any)=>{
-    
-    const updated = await pool.query(`
+    const client = await pool.connect();
+
+    try {
+        await client.query("BEGIN");
+
+        const updated = await client.query(`
         UPDATE bookings
         SET status = 'cancelled', updated_at = NOW()
         WHERE id = $1 AND status = 'confirmed'
         RETURNING *
     `,[booking.id])
+        
     if(updated.rows.length === 0){
-        return null
+        await client.query("ROLLBACK");
+        return null;
     }
 
-    await pool.query(`
+    const cancelled = updated.rows[0];
+
+    await client.query(
+        `
         UPDATE events
         SET available_seats = available_seats + $1,
         updated_at = NOW()
         WHERE id = $2
-    `,[booking.tickets_booked, booking.event_id])
+    `,[cancelled.tickets_booked, cancelled.event_id],
+    );
+    await client.query("COMMIT");
+    return cancelled;
 
-    return updated.rows[0]
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally{
+        client.release();
+    }
 }
 
 //! export

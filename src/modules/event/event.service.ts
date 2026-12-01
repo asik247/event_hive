@@ -9,20 +9,36 @@ const create_events = async (payload: Ievents, organizer_id: number) => {
 
   const errors: { field: string; message: string }[] = [];
 
-  if (!title) errors.push({ field: "title", message: "Title is required" });
+  if (typeof title !== "string" || !title.trim())
+    errors.push({ field: "title", message: "Title is required" });
 
-  if (!category)
-    errors.push({ field: "category", message: "Category is required" });
+  if (typeof description !== "string" || !description.trim())
+    errors.push({ field: "description", message: "description is required" });
 
-  if (!date) errors.push({ field: "date", message: "Date is required" });
+  if (typeof category !== "string" || !category.trim())
+    errors.push({ field: "category", message: "category is required" });
 
-  if (!location)
-    errors.push({ field: "location", message: "Location is required" });
+  if (
+    typeof date !== "string" ||
+    !date.trim() ||
+    !Number.isFinite(Date.parse(date))
+  )
+    errors.push({ field: "date", message: "Must be a valid date" });
 
-  if (!total_seats || total_seats <= 0)
-    errors.push({ field: "total_seats", message: "Must be at least 1" });
+  if (typeof location !== "string" || !location.trim())
+    errors.push({ field: "location", message: "location is required" });
 
-  if (price === undefined || price < 0)
+  if (
+    typeof total_seats !== "number" ||
+    !Number.isInteger(total_seats) ||
+    total_seats <= 0
+  )
+    errors.push({
+      field: "total_seats",
+      message: "Must be a positive integer",
+    });
+
+  if (typeof price !== "number" || !Number.isFinite(price) || price < 0)
     errors.push({ field: "price", message: "Must be 0 or more" });
 
   if (errors.length > 0) {
@@ -128,6 +144,62 @@ const update_event = async (
     ]);
   }
 
+  //?
+
+  const updateErrors: { field: string; message: string }[] = [];
+
+  if (title !== undefined && (typeof title !== "string" || !title.trim()))
+    updateErrors.push({
+      field: "title",
+      message: "Must be a non-empty string",
+    });
+
+  if (
+    description !== undefined &&
+    (typeof description !== "string" || !description.trim())
+  )
+    updateErrors.push({
+      field: "description",
+      message: "Must be a non-empty string",
+    });
+
+  if (
+    category !== undefined &&
+    (typeof category !== "string" || !category.trim())
+  )
+    updateErrors.push({
+      field: "category",
+      message: "Must be a non-empty string",
+    });
+
+  if (
+    location !== undefined &&
+    (typeof location !== "string" || !location.trim())
+  )
+    updateErrors.push({
+      field: "location",
+      message: "Must be a non-empty string",
+    });
+
+  if (
+    date !== undefined &&
+    (typeof date !== "string" ||
+      !date.trim() ||
+      !Number.isFinite(Date.parse(date)))
+  )
+    updateErrors.push({ field: "date", message: "Must be a valid date" });
+
+  if (
+    price !== undefined &&
+    (typeof price !== "number" || !Number.isFinite(price) || price < 0)
+  )
+    updateErrors.push({ field: "price", message: "Must be 0 or more" });
+
+  if (updateErrors.length > 0) {
+    throw new AppError(400, "Validation Error", updateErrors);
+  }
+
+  //?
   const event = await event_repository.find_by_id(id);
 
   if (!event) {

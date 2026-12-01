@@ -78,7 +78,7 @@ const update_event = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
     const user = req.user;
 
-    const result = await event_service.update_event(req.body, id, user?.id);
+    const result = await event_service.update_event(req.body, id, user!.id);
 
     res.status(200).send({
       success: true,
@@ -101,7 +101,7 @@ const delete_event = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user;
-    const result = await event_service.delete_event(Number(id), user?.id);
+    const result = await event_service.delete_event(Number(id), user!.id);
 
     res.status(200).send({
       success: true,
