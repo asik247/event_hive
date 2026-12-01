@@ -6,7 +6,7 @@ A RESTful backend for an event management platform. Organizers can create events
 
 | Item        | URL                                       |
 | ----------- | ----------------------------------------- |
-| GitHub Repo | https://github.com/asik247/event_hive.git |
+| GitHub Repo | https://github.com/asikforge/event_hive.git |
 
 <!-- add live demo & interview video -->
 
