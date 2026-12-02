@@ -8,9 +8,16 @@ A RESTful backend for an event management platform. Organizers can create events
 | ----------- | ----------------------------------------- |
 | GitHub Repo | https://github.com/asikforge/event_hive.git |
 
-<!-- | Live Deployment | https://eventhive-api.onrender.com | -->
 
-| Interview Video | https://drive.google.com/drive/folders/1h7mOyRxEAmguB3-LUwIeve3Y4T3iLa0-?usp=sharing | 
+| Item        | URL                                       |
+| ----------- | ----------------------------------------- |
+| Live Deployment | https://event-hive-gilt.vercel.app/ |
+
+
+| Item        | URL                                       |
+| ----------- | ----------------------------------------- |
+| Interview Video |  https://drive.google.com/drive/folders/1h7mOyRxEAmguB3-LUwIeve3Y4T3iLa0-?usp=sharing |
+
 
 ## Tech Stack
 
